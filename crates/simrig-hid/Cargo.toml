@@ -1,0 +1,9 @@
+[package]
+name = "simrig-hid"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+simrig-core = { path = "../simrig-core" }
+hidapi.workspace = true

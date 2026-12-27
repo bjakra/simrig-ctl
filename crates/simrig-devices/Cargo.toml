@@ -1,0 +1,11 @@
+[package]
+name = "simrig-devices"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+simrig-core = { path = "../simrig-core" }
+
+[dev-dependencies]
+simrig-hid = { path = "../simrig-hid" }

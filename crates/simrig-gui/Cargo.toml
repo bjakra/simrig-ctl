@@ -1,0 +1,17 @@
+[package]
+name = "simrig-gui"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[[bin]]
+name = "simrig-ctl-gui"
+path = "src/main.rs"
+
+[dependencies]
+simrig-core = { path = "../simrig-core" }
+simrig-hid = { path = "../simrig-hid" }
+simrig-devices = { path = "../simrig-devices" }
+gtk4.workspace = true
+libadwaita.workspace = true
+async-channel.workspace = true
