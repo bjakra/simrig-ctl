@@ -1,0 +1,27 @@
+[workspace]
+resolver = "2"
+members = [
+    "crates/simrig-core",
+    "crates/simrig-hid",
+    "crates/simrig-devices",
+    "crates/simrig-cli",
+    "crates/simrig-gui",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+license = "GPL-3.0-or-later"
+repository = "https://github.com/bjakra/simrig-ctl"
+authors = ["bjakra"]
+
+[workspace.dependencies]
+thiserror = "2"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+clap = { version = "4", features = ["derive"] }
+hidapi = { version = "2", default-features = false, features = ["linux-shared-hidraw"] }
+gtk4 = { version = "0.9", package = "gtk4", features = ["v4_14"] }
+libadwaita = { version = "0.7", package = "libadwaita", features = ["v1_5"] }
+async-channel = "2"
+dirs = "6"
