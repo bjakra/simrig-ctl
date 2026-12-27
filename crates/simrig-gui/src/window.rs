@@ -7,7 +7,12 @@ use simrig_hid::SimFirmware;
 use std::cell::Cell;
 use std::rc::Rc;
 
-pub fn build_window(app: &adw::Application) {
+pub fn build_window(
+    app: &adw::Application,
+    initial_backend: BackendMode,
+    screenshot_path: Option<String>,
+) {
+    install_css();
     let (ui_tx, ui_rx) = async_channel::unbounded::<UiEvent>();
     let cmd_tx = spawn_worker(ui_tx);
 
@@ -64,6 +69,17 @@ pub fn build_window(app: &adw::Application) {
         });
     }
     content_header.pack_start(&sim_dropdown);
+
+    let initial_idx = match initial_backend {
+        BackendMode::Hardware => 0,
+        BackendMode::Sim(SimFirmware::V11) => 1,
+        BackendMode::Sim(SimFirmware::V10) => 2,
+        BackendMode::Sim(SimFirmware::V9) => 3,
+    };
+    if initial_idx != 0 {
+        sim_dropdown.set_selected(initial_idx);
+        let _ = cmd_tx.send(WorkerCommand::SetBackend(initial_backend));
+    }
 
     let diag_btn = gtk::Button::with_label("Diagnostics");
     diag_btn.set_tooltip_text(Some("Inspect hidraw permissions and device info"));
@@ -140,7 +156,7 @@ pub fn build_window(app: &adw::Application) {
 
     // 2. Device & Firmware Group
     let info_group = adw::PreferencesGroup::builder()
-        .title("Device & Firmware")
+        .title("Device &amp; Firmware")
         .build();
     let model_row = adw::ActionRow::builder().title("Model").build();
     let ids_row = adw::ActionRow::builder().title("USB VID:PID").build();
@@ -155,7 +171,7 @@ pub fn build_window(app: &adw::Application) {
 
     // 3. Report Mode & Trigger Group (capability-gated)
     let mode_group = adw::PreferencesGroup::builder()
-        .title("Report Mode & Trigger")
+        .title("Report Mode &amp; Trigger")
         .description("Stored directly on the device")
         .build();
     let mode_names = gtk::StringList::new(&["Linear (Analog)", "Button (Digital)"]);
@@ -355,10 +371,7 @@ pub fn build_window(app: &adw::Application) {
                     }
                     *current_devices.borrow_mut() = list.clone();
                     for dev in &list {
-                        let row = adw::ActionRow::builder()
-                            .title(&dev.name)
-                            .subtitle(format!("{}  •  fw 0x{:04X}", dev.id, dev.bcd_device))
-                            .build();
+                        let row = build_sidebar_device_row(dev);
                         device_list.append(&row);
                     }
                     if let Some(first) = device_list.row_at_index(0) {
@@ -414,6 +427,25 @@ pub fn build_window(app: &adw::Application) {
     });
 
     window.present();
+
+    if let Some(out_path) = screenshot_path {
+        let win_clone = window.clone();
+        let app_clone = app.clone();
+        gtk::glib::timeout_add_local_once(std::time::Duration::from_millis(1200), move || {
+            let width = win_clone.width().max(920);
+            let height = win_clone.height().max(680);
+            let paintable = gtk::WidgetPaintable::new(Some(&win_clone));
+            let snapshot = gtk::Snapshot::new();
+            paintable.snapshot(&snapshot, f64::from(width), f64::from(height));
+            if let Some(node) = snapshot.to_node() {
+                if let Some(renderer) = win_clone.renderer() {
+                    let texture = renderer.render_texture(&node, None);
+                    let _ = texture.save_to_png(&out_path);
+                }
+            }
+            app_clone.quit();
+        });
+    }
 }
 
 #[allow(clippy::too_many_arguments)]
@@ -563,4 +595,62 @@ fn show_diagnostics_dialog(parent: &adw::ApplicationWindow, text: &str) {
     toolbar.set_content(Some(&scroller));
     dialog.set_child(Some(&toolbar));
     dialog.present(Some(parent));
+}
+
+fn install_css() {
+    let provider = gtk::CssProvider::new();
+    provider.load_from_string(
+        "
+        .sidebar-device-title {
+            font-weight: 600;
+            color: @window_fg_color;
+        }
+        .sidebar-device-subtitle {
+            font-size: 0.85em;
+            color: alpha(currentColor, 0.82);
+        }
+        .navigation-sidebar row:selected .sidebar-device-title,
+        .navigation-sidebar row:selected .sidebar-device-subtitle {
+            color: currentColor;
+        }
+        .navigation-sidebar row:selected .sidebar-device-subtitle {
+            opacity: 0.88;
+        }
+        ",
+    );
+    if let Some(display) = gtk::gdk::Display::default() {
+        gtk::style_context_add_provider_for_display(
+            &display,
+            &provider,
+            gtk::STYLE_PROVIDER_PRIORITY_APPLICATION,
+        );
+    }
+}
+
+fn build_sidebar_device_row(dev: &DeviceInfo) -> gtk::ListBoxRow {
+    let vbox = gtk::Box::new(gtk::Orientation::Vertical, 3);
+    vbox.set_margin_top(8);
+    vbox.set_margin_bottom(8);
+    vbox.set_margin_start(10);
+    vbox.set_margin_end(10);
+
+    let title = gtk::Label::new(Some(&dev.name));
+    title.set_xalign(0.0);
+    title.set_ellipsize(gtk::pango::EllipsizeMode::End);
+    title.add_css_class("sidebar-device-title");
+
+    let subtitle_text = format!("{}  •  fw 0x{:04X}", dev.id, dev.bcd_device);
+    let subtitle = gtk::Label::new(Some(&subtitle_text));
+    subtitle.set_xalign(0.0);
+    subtitle.set_ellipsize(gtk::pango::EllipsizeMode::End);
+    subtitle.add_css_class("caption");
+    subtitle.add_css_class("monospace");
+    subtitle.add_css_class("sidebar-device-subtitle");
+
+    vbox.append(&title);
+    vbox.append(&subtitle);
+
+    let row = gtk::ListBoxRow::new();
+    row.set_child(Some(&vbox));
+    row
 }
