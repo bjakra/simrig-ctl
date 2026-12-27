@@ -182,7 +182,9 @@ impl HidTransport for SimulatedPxnHbsTransport {
             0xA4 => {
                 if self.info.bcd_device >= 0x000B {
                     let (front, rear) = (guard.front_deadzone, guard.rear_deadzone);
-                    guard.pending_replies.push_back(vec![0x02, 0xA4, front, rear]);
+                    guard
+                        .pending_replies
+                        .push_back(vec![0x02, 0xA4, front, rear]);
                 }
             }
             other => {

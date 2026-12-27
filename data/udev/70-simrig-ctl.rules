@@ -1,0 +1,9 @@
+# simrig-ctl udev rules for non-root userspace HIDRAW access (Wayland / Secure Boot safe)
+# Install to: /etc/udev/rules.d/70-simrig-ctl.rules
+# Reload with: sudo udevadm control --reload-rules && sudo udevadm trigger
+
+# PXN HB-S Handbrake (Normal Mode)
+SUBSYSTEM=="hidraw", ATTRS{idVendor}=="11ff", ATTRS{idProduct}=="a701", TAG+="uaccess"
+
+# Future Logitech RS devices (VID 0x046D) will be added here once verified:
+# SUBSYSTEM=="hidraw", ATTRS{idVendor}=="046d", ATTRS{idProduct}=="<PID>", TAG+="uaccess"

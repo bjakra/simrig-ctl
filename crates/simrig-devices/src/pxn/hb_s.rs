@@ -80,7 +80,10 @@ impl PxnHbsDevice {
         }
         let button_pressed = (packet[1] & 0x01) != 0;
         let axis_raw = u16::from_le_bytes([packet[2], packet[3]]);
-        Ok(Some(HandbrakeInputState::from_raw(axis_raw, button_pressed)))
+        Ok(Some(HandbrakeInputState::from_raw(
+            axis_raw,
+            button_pressed,
+        )))
     }
 
     pub fn encode_set_report_mode(config: ReportModeConfig) -> Result<[u8; 4]> {
@@ -244,8 +247,8 @@ impl HandbrakeDevice for PxnHbsDevice {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use simrig_hid::{SimFirmware, SimulatedEnumerator};
     use simrig_core::HidEnumerator;
+    use simrig_hid::{SimFirmware, SimulatedEnumerator};
 
     #[test]
     fn packet_encodings_match_verified_protocol() {

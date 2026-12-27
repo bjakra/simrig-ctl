@@ -92,13 +92,12 @@ enum ProfileAction {
 
 fn make_enumerator(simulate: Option<&str>) -> Result<Box<dyn HidEnumerator>> {
     if let Some(fw_str) = simulate {
-        let fw = SimFirmware::from_str_opt(fw_str).ok_or_else(|| {
-            SimrigError::InvalidParameter {
+        let fw =
+            SimFirmware::from_str_opt(fw_str).ok_or_else(|| SimrigError::InvalidParameter {
                 name: "simulate",
                 value: fw_str.to_string(),
                 expected: "v9, v10, or v11",
-            }
-        })?;
+            })?;
         Ok(Box::new(SimulatedEnumerator::new(fw)))
     } else {
         Ok(Box::new(HidrawEnumerator::new()))
@@ -157,7 +156,10 @@ fn run() -> Result<()> {
             let caps = dev.capabilities().clone();
             println!("Device:       {}", info.name);
             println!("VID:PID:      {}", info.id);
-            println!("Firmware:     0x{:04X} ({})", info.bcd_device, info.bcd_device);
+            println!(
+                "Firmware:     0x{:04X} ({})",
+                info.bcd_device, info.bcd_device
+            );
             println!("Path:         {}", info.path);
             println!("Simulated:    {}", info.simulated);
             println!("Capabilities:");
@@ -187,7 +189,11 @@ fn run() -> Result<()> {
                         "[{bar}] {:5.1}% (raw={:5}) btn={}",
                         state.axis_percent,
                         state.axis_raw,
-                        if state.button_pressed { "PRESSED" } else { "idle" }
+                        if state.button_pressed {
+                            "PRESSED"
+                        } else {
+                            "idle"
+                        }
                     );
                     let _ = io::stdout().flush();
                     count += 1;

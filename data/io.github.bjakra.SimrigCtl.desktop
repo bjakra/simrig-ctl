@@ -1,0 +1,11 @@
+[Desktop Entry]
+Name=simrig-ctl
+GenericName=Sim-Racing Hardware Configurator
+Comment=Configure PXN HB-S and compatible sim-racing peripherals over HIDRAW
+Exec=simrig-ctl-gui
+Icon=input-gaming
+Terminal=false
+Type=Application
+Categories=Utility;Settings;HardwareSettings;
+Keywords=simracing;handbrake;pxn;hidraw;controller;
+StartupNotify=true

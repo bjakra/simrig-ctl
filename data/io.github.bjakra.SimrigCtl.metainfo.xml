@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>io.github.bjakra.SimrigCtl</id>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>GPL-3.0-or-later</project_license>
+  <name>simrig-ctl</name>
+  <summary>Native Linux sim-racing hardware configuration utility</summary>
+  <description>
+    <p>
+      simrig-ctl is an open-source GTK4 and libadwaita utility for configuring
+      sim-racing peripherals on Linux in pure userspace using hidapi and hidraw.
+      No custom kernel modules or root privileges are required, making it
+      compatible with Fedora, Wayland, and Secure Boot.
+    </p>
+    <p>
+      Currently supports the PXN HB-S Handbrake (live axis &amp; trigger monitoring,
+      report mode switching, trigger threshold, and on-device deadzones) with a
+      modular architecture for future Logitech RS devices.
+    </p>
+  </description>
+  <launchable type="desktop-id">io.github.bjakra.SimrigCtl.desktop</launchable>
+  <url type="homepage">https://github.com/bjakra/simrig-ctl</url>
+  <provides>
+    <binary>simrig-ctl</binary>
+    <binary>simrig-ctl-gui</binary>
+  </provides>
+</component>

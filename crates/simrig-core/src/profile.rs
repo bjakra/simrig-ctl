@@ -37,8 +37,9 @@ pub struct ProfileStore {
 
 impl ProfileStore {
     pub fn default_store() -> Result<Self> {
-        let base = dirs::config_dir()
-            .ok_or_else(|| SimrigError::Profile("could not determine XDG config directory".into()))?;
+        let base = dirs::config_dir().ok_or_else(|| {
+            SimrigError::Profile("could not determine XDG config directory".into())
+        })?;
         Ok(Self::new(base.join("simrig-ctl").join("profiles")))
     }
 

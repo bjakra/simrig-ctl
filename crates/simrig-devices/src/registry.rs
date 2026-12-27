@@ -10,7 +10,10 @@ impl DeviceRegistry {
         id == PxnHbsDevice::ID || LogitechRsPlaceholder::is_supported_id(id)
     }
 
-    pub fn open(enumerator: &dyn HidEnumerator, info: &DeviceInfo) -> Result<Box<dyn HandbrakeDevice>> {
+    pub fn open(
+        enumerator: &dyn HidEnumerator,
+        info: &DeviceInfo,
+    ) -> Result<Box<dyn HandbrakeDevice>> {
         if info.id == PxnHbsDevice::ID {
             let transport = enumerator.open_path(&info.path)?;
             return Ok(Box::new(PxnHbsDevice::new(transport)));

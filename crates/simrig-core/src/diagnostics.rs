@@ -66,7 +66,10 @@ impl DiagnosticsReport {
             "Secure Boot Compatible: {} (no custom kernel modules)\n",
             self.secure_boot_compatible
         ));
-        out.push_str(&format!("Detected Supported Devices: {}\n", self.devices.len()));
+        out.push_str(&format!(
+            "Detected Supported Devices: {}\n",
+            self.devices.len()
+        ));
         for d in &self.devices {
             out.push_str(&format!(
                 "  - {} [{}] bcdDevice=0x{:04X} path={} simulated={}\n",
@@ -79,7 +82,10 @@ impl DiagnosticsReport {
                 ));
             }
         }
-        out.push_str(&format!("Host /dev/hidraw* Nodes: {}\n", self.hidraw_nodes.len()));
+        out.push_str(&format!(
+            "Host /dev/hidraw* Nodes: {}\n",
+            self.hidraw_nodes.len()
+        ));
         for n in &self.hidraw_nodes {
             out.push_str(&format!(
                 "  - {} mode={} read={} write={}\n",

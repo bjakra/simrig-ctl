@@ -61,9 +61,7 @@ impl HidEnumerator for HidrawEnumerator {
             })
             .ok_or_else(|| SimrigError::DeviceNotFound(path.to_string()))?;
 
-        let device = api
-            .open_path(&c_path)
-            .map_err(|e| map_open_err(path, e))?;
+        let device = api.open_path(&c_path).map_err(|e| map_open_err(path, e))?;
         device.set_blocking_mode(false).map_err(map_hid_err)?;
 
         Ok(Box::new(HidrawTransport {
@@ -84,7 +82,9 @@ impl HidTransport for HidrawTransport {
     }
 
     fn read_timeout(&mut self, buf: &mut [u8], timeout_ms: i32) -> Result<usize> {
-        self.device.read_timeout(buf, timeout_ms).map_err(map_hid_err)
+        self.device
+            .read_timeout(buf, timeout_ms)
+            .map_err(map_hid_err)
     }
 
     fn write(&mut self, data: &[u8]) -> Result<usize> {

@@ -1,0 +1,44 @@
+name: CI
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  fedora-build-and-test:
+    runs-on: ubuntu-latest
+    container:
+      image: fedora:41
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Rust and native GTK4 / libadwaita / hidapi dependencies
+        run: |
+          dnf -y install \
+            rust cargo clippy rustfmt gcc pkgconf-pkg-config \
+            gtk4-devel libadwaita-devel hidapi-devel systemd-devel
+
+      - name: Check formatting
+        run: cargo fmt --all -- --check
+
+      - name: Run Clippy
+        run: cargo clippy --workspace --all-targets -- -D warnings
+
+      - name: Run tests
+        run: cargo test --workspace
+
+      - name: Build release binaries
+        run: cargo build --workspace --release
+
+      - name: CLI simulator smoke tests
+        run: |
+          ./target/release/simrig-ctl --simulate v11 list
+          ./target/release/simrig-ctl --simulate v11 info
+          ./target/release/simrig-ctl --simulate v10 info
+          ./target/release/simrig-ctl --simulate v9 info
+          ./target/release/simrig-ctl --simulate v11 set-mode --mode button --threshold 65
+          ./target/release/simrig-ctl --simulate v11 set-deadzone --front 3 --rear 5
+          ./target/release/simrig-ctl --simulate v11 monitor --samples 3
+          ./target/release/simrig-ctl --simulate v11 diagnostics
